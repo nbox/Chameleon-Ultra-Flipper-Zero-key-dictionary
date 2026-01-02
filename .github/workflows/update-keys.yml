@@ -1,0 +1,45 @@
+name: Update key dictionaries
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 03:15 UTC
+    - cron: "15 3 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build dictionaries
+        shell: bash
+        run: |
+          bash scripts/build_keys.sh
+
+      - name: Create Pull Request (only if changes)
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: bot/update-dictionaries
+          delete-branch: true
+          title: "chore: update dictionaries"
+          commit-message: "chore: update dictionaries"
+          body: |
+            Automated regeneration of:
+            - all_keys.dic
+            - clean_keys.dic
+            - out/*
+
+            Sources are defined in sources/urls.tsv.
+          add-paths: |
+            all_keys.dic
+            clean_keys.dic
+            out/**
+            sources/urls.tsv
