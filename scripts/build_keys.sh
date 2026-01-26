@@ -4,7 +4,7 @@ set -euo pipefail
 # ------------------------------------------------------------
 # build_keys.sh
 # 1) Download all sources listed in sources/urls.tsv
-# 2) Create all_keys.dic (raw concatenation)
+# 2) Create all_keys.dic (raw concatenation, de-duped by line)
 # 3) Create clean_keys.dic (TOKENS, only de-dupe + length sort)
 # 4) Create out/ categorized dictionaries:
 #      - out/<category>_tokens.dic (per category, dedup+len sort, NO validation)
@@ -112,6 +112,11 @@ dedup_len_sort() {
   | awk '{ print length($0) "\t" $0 }' \
   | LC_ALL=C sort -n -k1,1 -k2,2 \
   | cut -f2-
+}
+
+# Deduplicate lines while preserving first occurrence order
+dedup_lines_stable() {
+  awk '!seen[$0]++'
 }
 
 short_hash() {
@@ -362,7 +367,7 @@ done < "$URLS_FILE"
 
 log "=== Merge all_keys.dic (append-only) ==="
 merge_append_only_lines "$RAW_OUTPUT" "$RAW_NEW" "$RAW_MERGED"
-mv "$RAW_MERGED" "$RAW_OUTPUT"
+dedup_lines_stable < "$RAW_MERGED" > "$RAW_OUTPUT"
 
 log "=== Build clean_keys.dic (append-only) ==="
 # clean_keys.dic contains ALL TOKENS (hex + non-hex), only duplicates removed

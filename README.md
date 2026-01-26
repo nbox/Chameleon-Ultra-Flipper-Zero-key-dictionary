@@ -7,7 +7,7 @@ Chameleon Ultra and Flipper Zero can emulate, read, write, and brute-force a wid
 - Reads `sources/urls.tsv` (category + raw URL), tolerates 404s, logs failures.
 - Updates are append-only: existing keys are never removed; if a source disappears or removes keys, they stay in this repository.
 - Produces:
-  - `all_keys.dic` — raw concatenation of all sources.
+  - `all_keys.dic` — raw concatenation of all sources (line duplicates removed).
   - `clean_keys.dic` — dedupe + length sort only (nothing filtered out).
   - `out/<category>_tokens.dic` — per-category tokens (deduped, length-sorted).
   - `out/<category>.dic` — per-category filtered keys by expected length (where known).
@@ -39,6 +39,7 @@ chmod +x run.sh scripts/build_keys.sh
 ## CI
 
 - `.github/workflows/update-keys.yml` runs on schedule (Mon 03:15 UTC) and via manual dispatch, builds outputs, and opens a PR with `all_keys.dic`, `clean_keys.dic`, `out/*`, and `sources/urls.tsv` when they change. Ensure GitHub Actions are enabled.
+- CI note: `flipper.pingywon.com` blocks requests from GitHub Actions and returns HTTP 403, so those sources may fail in CI.
 
 ## License
 
