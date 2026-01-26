@@ -47,19 +47,25 @@ MIT — free to use and modify.
 ## Build Report
 
 <!-- build-report-start -->
-Totals: URLs 36, OK 36, Failed 0
+Totals: URLs 36, OK 29, Failed ?
 
 | Category | URLs | OK | Fail | Tokens | Filtered |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | desfire | 1 | 1 | 0 | 58 | 58 |
 | hitag2 | 1 | 1 | 0 | 7 | 5 |
 | iclass | 3 | 3 | 0 | 835 | 835 |
-| mifare_classic | 27 | 27 | 0 | 5336 | 4479 |
+| mifare_classic | 27 | 20 | 7 | 5336 | 4479 |
 | mifare_plus | 1 | 1 | 0 | 32 | 32 |
 | mifare_ultralightc | 1 | 1 | 0 | 7 | 7 |
 | misc | 1 | 1 | 0 | 2477 | 2477 |
 | t55xx | 1 | 1 | 0 | 125 | 125 |
 
 Failed URLs:
-None
+- mifare_classic: <https://flipper.pingywon.com/flipper/nfc/assets/mf_classic_dict.nfc> - INVALID/UNAVAILABLE
+- mifare_classic: <https://flipper.pingywon.com/flipper/nfc/assets/mf_classic_dict_user.nfc> - INVALID/UNAVAILABLE
+- mifare_classic: <https://flipper.pingywon.com/flipper/nfc/assets/Non-RRG_Keys_Only.nfc> - INVALID/UNAVAILABLE
+- mifare_classic: <https://flipper.pingywon.com/flipper/nfc/mf_classic_dict/mf_classic_dict.nfc> - INVALID/UNAVAILABLE
+- mifare_classic: <https://flipper.pingywon.com/flipper/nfc/mf_classic_dict/mf_classic_dict_user.nfc> - INVALID/UNAVAILABLE
+- mifare_classic: <https://flipper.pingywon.com/flipper/nfc/mf_classic_dict/Non-RRG_Keys_Only.nfc> - INVALID/UNAVAILABLE
+- mifare_classic: <https://flipper.pingywon.com/flipper/nfc/assets/Non-Prox_Keys_Only.nfc> - INVALID/UNAVAILABLE
 <!-- build-report-end -->
