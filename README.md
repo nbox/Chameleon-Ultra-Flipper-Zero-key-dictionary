@@ -46,21 +46,19 @@ MIT — free to use and modify.
 ## Build Report
 
 <!-- build-report-start -->
-
 Totals: URLs 36, OK 36, Failed 0
 
-| Category           | URLs |  OK | Fail | Tokens | Filtered |
-| ------------------ | ---: | --: | ---: | -----: | -------: |
-| desfire            |    1 |   1 |    0 |     58 |       58 |
-| hitag2             |    1 |   1 |    0 |      7 |        5 |
-| iclass             |    3 |   3 |    0 |    835 |      835 |
-| mifare_classic     |   27 |  27 |    0 |   5336 |     4479 |
-| mifare_plus        |    1 |   1 |    0 |     32 |       32 |
-| mifare_ultralightc |    1 |   1 |    0 |      5 |        5 |
-| misc               |    1 |   1 |    0 |   2477 |     2477 |
-| t55xx              |    1 |   1 |    0 |    125 |      125 |
+| Category | URLs | OK | Fail | Tokens | Filtered |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| desfire | 1 | 1 | 0 | 58 | 58 |
+| hitag2 | 1 | 1 | 0 | 7 | 5 |
+| iclass | 3 | 3 | 0 | 835 | 835 |
+| mifare_classic | 27 | 27 | 0 | 5336 | 4479 |
+| mifare_plus | 1 | 1 | 0 | 32 | 32 |
+| mifare_ultralightc | 1 | 1 | 0 | 7 | 7 |
+| misc | 1 | 1 | 0 | 2477 | 2477 |
+| t55xx | 1 | 1 | 0 | 125 | 125 |
 
 Failed URLs:
 None
-
 <!-- build-report-end -->
