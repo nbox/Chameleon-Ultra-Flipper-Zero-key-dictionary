@@ -30,6 +30,9 @@ trap 'rm -rf "$TMPDIR"' EXIT
 
 DOWNLOAD_DIR="$TMPDIR/downloads"
 TOKENS_DIR="$TMPDIR/tokens"
+RAW_NEW="$TMPDIR/all_keys.new"
+RAW_MERGED="$TMPDIR/all_keys.merged"
+CLEAN_MERGED="$TMPDIR/clean_keys.merged"
 mkdir -p "$DOWNLOAD_DIR" "$TOKENS_DIR" "$OUTDIR" "$OUTDIR/flipper" "$OUTDIR/by_length"
 CATEGORIES_FILE="$TMPDIR/categories.list"
 STATUS_FILE="$TMPDIR/status.tsv"
@@ -134,6 +137,31 @@ safe_filename() {
   printf "%s__%s" "$base" "$(short_hash "$url")"
 }
 
+merge_append_only_lines() {
+  local base="$1"
+  local incoming="$2"
+  local out="$3"
+
+  if [[ -f "$base" ]]; then
+    cat "$base" > "$out"
+    awk 'NR==FNR{seen[$0]++; next} !seen[$0] {print}' "$base" "$incoming" >> "$out"
+  else
+    cat "$incoming" > "$out"
+  fi
+}
+
+merge_dedup_tokens() {
+  local base="$1"
+  local incoming="$2"
+  local out="$3"
+
+  if [[ -f "$base" ]]; then
+    cat "$base" "$incoming" | dedup_len_sort > "$out"
+  else
+    dedup_len_sort < "$incoming" > "$out"
+  fi
+}
+
 # Filter "useful" per category (keeps only matching hex lengths where it makes sense).
 # NOTE: we do NOT delete anything from clean_keys.dic; this is only for out/<category>.dic convenience.
 filter_for_category() {
@@ -143,20 +171,18 @@ filter_for_category() {
 
     {
       s=$0
-      if (!ishex(s)) next
-
       if (cat=="mifare_classic") {
-        if (length(s)==12) print s
+        if (ishex(s) && length(s)==12) print s
       } else if (cat=="t55xx" || cat=="hitag2") {
-        if (length(s)==8) print s
+        if (ishex(s) && length(s)==8) print s
       } else if (cat=="iclass") {
-        if (length(s)==16 || length(s)==32) print s
+        if (ishex(s) && (length(s)==16 || length(s)==32)) print s
       } else if (cat=="mifare_ultralightc") {
-        if (length(s)==32) print s
+        if (ishex(s) && length(s)==32) print s
       } else if (cat=="mifare_plus") {
-        if (length(s)==32) print s
+        if (ishex(s) && length(s)==32) print s
       } else if (cat=="desfire") {
-        if (length(s)==16 || length(s)==32 || length(s)==48) print s
+        if (ishex(s) && (length(s)==16 || length(s)==32 || length(s)==48)) print s
       } else {
         # unknown category: keep all tokens as-is
         print s
@@ -206,11 +232,14 @@ if "Failed URLs:" in lines:
     for l in lines[start:]:
         if not l.strip():
             continue
-        parts = l.split("\t", 1)
-        if len(parts) == 2:
-            failed_urls.append((parts[0], parts[1]))
+        parts = [p.strip() for p in l.split("\t")]
+        if len(parts) >= 2:
+            cat = parts[0]
+            url = parts[1]
+            status = parts[2] if len(parts) >= 3 and parts[2] else "INVALID/UNAVAILABLE"
+            failed_urls.append((cat, url, status))
         else:
-            failed_urls.append(("", l.strip()))
+            failed_urls.append(("", parts[0], "INVALID/UNAVAILABLE"))
 
 table_header = "| Category | URLs | OK | Fail | Tokens | Filtered |"
 table_sep = "| --- | ---: | ---: | ---: | ---: | ---: |"
@@ -218,9 +247,17 @@ table_rows = [table_header, table_sep]
 for r in sorted(rows, key=lambda x: x["cat"]):
     table_rows.append(f"| {r['cat']} | {r['urls']} | {r['ok']} | {r['fail']} | {r['tokens']} | {r['filtered']} |")
 
+def status_label(status):
+    if status and status != "INVALID/UNAVAILABLE":
+        return f"INVALID/UNAVAILABLE ({status})"
+    return "INVALID/UNAVAILABLE"
+
 failed_section = "None"
 if failed_urls:
-    failed_lines = [f"- {cat}: {url}" if cat else f"- {url}" for cat, url in failed_urls]
+    failed_lines = [
+        f"- {cat}: <{url}> - {status_label(status)}" if cat else f"- <{url}> - {status_label(status)}"
+        for cat, url, status in failed_urls
+    ]
     failed_section = "\n".join(failed_lines)
 
 totals_line = "Totals: URLs {total}, OK {ok}, Failed {failed}".format(
@@ -262,7 +299,7 @@ if [[ ! -f "$URLS_FILE" ]]; then
 fi
 
 log "=== Download & merge sources from: $URLS_FILE ==="
-: > "$RAW_OUTPUT"
+: > "$RAW_NEW"
 
 FAILED_LIST="$TMPDIR/failed.tsv"
 : > "$FAILED_LIST"
@@ -308,7 +345,7 @@ while IFS=$'\t' read -r category url; do
       printf "\n# --- SOURCE: %s\t%s ---\n" "$category" "$url"
       cat "$local_file"
       printf "\n"
-    } >> "$RAW_OUTPUT"
+    } >> "$RAW_NEW"
 
     # tokenize into per-category and global tokens
     tokenize_stream < "$local_file" >> "$tokens_file"
@@ -323,9 +360,14 @@ while IFS=$'\t' read -r category url; do
 
 done < "$URLS_FILE"
 
-log "=== Build clean_keys.dic (dedupe only + length sort) ==="
+log "=== Merge all_keys.dic (append-only) ==="
+merge_append_only_lines "$RAW_OUTPUT" "$RAW_NEW" "$RAW_MERGED"
+mv "$RAW_MERGED" "$RAW_OUTPUT"
+
+log "=== Build clean_keys.dic (append-only) ==="
 # clean_keys.dic contains ALL TOKENS (hex + non-hex), only duplicates removed
-dedup_len_sort < "$GLOBAL_TOKENS_FILE" > "$CLEAN_OUTPUT"
+merge_dedup_tokens "$CLEAN_OUTPUT" "$GLOBAL_TOKENS_FILE" "$CLEAN_MERGED"
+mv "$CLEAN_MERGED" "$CLEAN_OUTPUT"
 
 log "=== Build out/ per-category ==="
 REPORT_FILE="$OUTDIR/report.txt"
@@ -346,11 +388,20 @@ for category in $(sort -u "$CATEGORIES_FILE"); do
   out_tokens="$OUTDIR/${category}_tokens.dic"
   out_filtered="$OUTDIR/${category}.dic"
 
-  # tokens: dedup + length sort
-  dedup_len_sort < "$tokens_file" > "$out_tokens"
+  tmp_tokens_new="$TMPDIR/${category}.tokens.new"
+  tmp_tokens_merged="$TMPDIR/${category}.tokens.merged"
+  tmp_filtered_new="$TMPDIR/${category}.filtered.new"
+  tmp_filtered_merged="$TMPDIR/${category}.filtered.merged"
+
+  # tokens: dedup + length sort, then merge with existing (append-only)
+  dedup_len_sort < "$tokens_file" > "$tmp_tokens_new"
+  merge_dedup_tokens "$out_tokens" "$tmp_tokens_new" "$tmp_tokens_merged"
+  mv "$tmp_tokens_merged" "$out_tokens"
 
   # filtered: only if we know sensible filter; unknown categories will keep all
-  filter_for_category "$category" < "$out_tokens" | dedup_len_sort > "$out_filtered" || true
+  filter_for_category "$category" < "$out_tokens" | dedup_len_sort > "$tmp_filtered_new" || true
+  merge_dedup_tokens "$out_filtered" "$tmp_filtered_new" "$tmp_filtered_merged"
+  mv "$tmp_filtered_merged" "$out_filtered"
 
   tok_count="$(wc -l < "$out_tokens" | tr -d ' ')"
   fil_count="$(wc -l < "$out_filtered" | tr -d ' ')"
@@ -421,7 +472,10 @@ if [[ -s "$FAILED_LIST" ]]; then
     echo
     echo "Failed URLs:"
     echo "-----------"
-    cat "$FAILED_LIST"
+    while IFS=$'\t' read -r failed_category failed_url; do
+      [[ -z "${failed_category:-}" && -z "${failed_url:-}" ]] && continue
+      printf "%s\t%s\tINVALID/UNAVAILABLE\n" "$failed_category" "$failed_url"
+    done < "$FAILED_LIST"
   } >> "$REPORT_FILE"
 fi
 

@@ -5,6 +5,7 @@ Chameleon Ultra and Flipper Zero can emulate, read, write, and brute-force a wid
 ## What the build does
 
 - Reads `sources/urls.tsv` (category + raw URL), tolerates 404s, logs failures.
+- Updates are append-only: existing keys are never removed; if a source disappears or removes keys, they stay in this repository.
 - Produces:
   - `all_keys.dic` — raw concatenation of all sources.
   - `clean_keys.dic` — dedupe + length sort only (nothing filtered out).
