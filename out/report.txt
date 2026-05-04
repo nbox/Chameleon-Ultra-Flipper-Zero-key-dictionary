@@ -1,15 +1,25 @@
 Build report
 ============
 Total URLs:   36
-OK URLs:      36
-Failed URLs:  0
+OK URLs:      29
+Failed URLs:  7
 
 Per-category:
   - desfire            urls=1   ok=1   fail=0   tokens=58     filtered=58    
   - hitag2             urls=1   ok=1   fail=0   tokens=7      filtered=5     
   - iclass             urls=3   ok=3   fail=0   tokens=835    filtered=835   
-  - mifare_classic     urls=27  ok=27  fail=0   tokens=5336   filtered=4479  
+  - mifare_classic     urls=27  ok=20  fail=7   tokens=5366   filtered=4509  
   - mifare_plus        urls=1   ok=1   fail=0   tokens=32     filtered=32    
   - mifare_ultralightc urls=1   ok=1   fail=0   tokens=7      filtered=7     
-  - misc               urls=1   ok=1   fail=0   tokens=2477   filtered=2477  
+  - misc               urls=1   ok=1   fail=0   tokens=2507   filtered=2507  
   - t55xx              urls=1   ok=1   fail=0   tokens=125    filtered=125   
+
+Failed URLs:
+-----------
+mifare_classic	https://flipper.pingywon.com/flipper/nfc/assets/mf_classic_dict.nfc	INVALID/UNAVAILABLE
+mifare_classic	https://flipper.pingywon.com/flipper/nfc/assets/mf_classic_dict_user.nfc	INVALID/UNAVAILABLE
+mifare_classic	https://flipper.pingywon.com/flipper/nfc/assets/Non-RRG_Keys_Only.nfc	INVALID/UNAVAILABLE
+mifare_classic	https://flipper.pingywon.com/flipper/nfc/mf_classic_dict/mf_classic_dict.nfc	INVALID/UNAVAILABLE
+mifare_classic	https://flipper.pingywon.com/flipper/nfc/mf_classic_dict/mf_classic_dict_user.nfc	INVALID/UNAVAILABLE
+mifare_classic	https://flipper.pingywon.com/flipper/nfc/mf_classic_dict/Non-RRG_Keys_Only.nfc	INVALID/UNAVAILABLE
+mifare_classic	https://flipper.pingywon.com/flipper/nfc/assets/Non-Prox_Keys_Only.nfc	INVALID/UNAVAILABLE
